@@ -1,0 +1,113 @@
+/* Global Reset and Font */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+body {
+    background-color: #121212;
+    color: #e0e0e0;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+}
+
+.container {
+    width: 95%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 0;
+}
+
+header { text-align: center; margin-bottom: 25px; }
+h1 { font-size: 2rem; color: #ffffff; }
+p { color: #888; font-size: 0.9rem; margin-top: 5px; }
+
+/* Controls Panel */
+.controls-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    background-color: #1e1e24;
+    padding: 15px 25px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+.control-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+select, input[type="range"] {
+    padding: 5px;
+    background: #2b2b36;
+    border: 1px solid #444;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Buttons */
+button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+#generate-btn { background-color: #3a3a45; color: white; }
+#generate-btn:hover { background-color: #4a4a55; }
+
+.primary { background-color: #3a86ff; color: white; }
+.primary:hover { background-color: #2667cc; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Stats Panel */
+.info-panel {
+    display: flex;
+    gap: 30px;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+.stat-box .label { color: #888; margin-right: 5px; }
+.stat-box .value { color: #06d6a0; font-weight: bold; font-family: monospace; font-size: 1.1rem; }
+
+/* Visualizer Area */
+#visualizer-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 350px;
+    width: 100%;
+    background-color: #1e1e24;
+    border-radius: 8px;
+    padding: 20px;
+    gap: 3px;
+    border-bottom: 3px solid #333;
+}
+
+/* Bars */
+.bar {
+    width: 15px;
+    background-color: #3a86ff;
+    border-radius: 3px 3px 0 0;
+    transition: height 0.1s ease;
+}
+
+/* State Colors */
+.bar.compare { background-color: #ffbe0b; } /* Yellow for compare */
+.bar.swap { background-color: #ff006e; }    /* Red for swap */
+.bar.min { background-color: #8338ec; }     /* Purple for min found */
+.bar.sorted { background-color: #06d6a0; }  /* Green for sorted */

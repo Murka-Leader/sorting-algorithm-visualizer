@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Visualizer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sorting Algorithm Visualizer</h1>
+            <p>Visualize how computer science algorithms organize data.</p>
+        </header>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <label for="algo-select">Algorithm:</label>
+                <select id="algo-select">
+                    <option value="bubble">Bubble Sort</option>
+                    <option value="selection">Selection Sort</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="speed-slider">Speed:</label>
+                <input type="range" id="speed-slider" min="10" max="200" value="50">
+            </div>
+
+            <div class="buttons">
+                <button id="generate-btn">Generate New Array</button>
+                <button id="start-btn" class="primary">Start Sorting</button>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="stat-box">
+                <span class="label">Time Complexity:</span>
+                <span class="value" id="complexity-val">O(N²)</span>
+            </div>
+            <div class="stat-box">
+                <span class="label">Comparisons:</span>
+                <span class="value" id="comp-count">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="label">Swaps:</span>
+                <span class="value" id="swap-count">0</span>
+            </div>
+        </div>
+        
+        <div id="visualizer-container"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
