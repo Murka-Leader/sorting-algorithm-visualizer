@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Visualizer</title>
+    <style>
+        /* --- CSS STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 95%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 0;
+        }
+
+        header { text-align: center; margin-bottom: 25px; }
+        h1 { font-size: 2rem; color: #ffffff; }
+        p { color: #888; font-size: 0.9rem; margin-top: 5px; }
+
+        .controls-panel {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            background-color: #1e1e24;
+            padding: 15px 25px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select, input[type="range"] {
+            padding: 5px;
+            background: #2b2b36;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        #generate-btn { background-color: #3a3a45; color: white; }
+        #generate-btn:hover { background-color: #4a4a55; }
+
+        .primary { background-color: #3a86ff; color: white; }
+        .primary:hover { background-color: #2667cc; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .info-panel {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .stat-box .label { color: #888; margin-right: 5px; }
+        .stat-box .value { color: #06d6a0; font-weight: bold; font-family: monospace; font-size: 1.1rem; }
+
+        #visualizer-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            height: 350px;
+            width: 100%;
+            background-color: #1e1e24;
+            border-radius: 8px;
+            padding: 20px;
+            gap: 3px;
+            border-bottom: 3px solid #333;
+        }
+
+        .bar {
+            width: 15px;
+            background-color: #3a86ff;
+            border-radius: 3px 3px 0 0;
+            transition: height 0.1s ease;
+        }
+
+        /* State Colors */
+        .bar.compare { background-color: #ffbe0b; } 
+        .bar.swap { background-color: #ff006e; }    
+        .bar.min { background-color: #8338ec; }     
+        .bar.sorted { background-color: #06d6a0; }  
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sorting Algorithm Visualizer</h1>
+            <p>Visualize how computer science algorithms organize data.</p>
+        </header>
+
+        <div class="controls-panel">
+            <div class="control-group">
+                <label for="algo-select">Algorithm:</label>
+                <select id="algo-select">
+                    <option value="bubble">Bubble Sort</option>
+                    <option value="selection">Selection Sort</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="speed-slider">Speed:</label>
+                <input type="range" id="speed-slider" min="10" max="200" value="50">
+            </div>
+
+            <div class="buttons">
+                <button id="generate-btn">Generate New Array</button>
+                <button id="start-btn" class="primary">Start Sorting</button>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="stat-box">
+                <span class="label">Time Complexity:</span>
+                <span class="value" id="complexity-val">O(N²)</span>
+            </div>
+            <div class="stat-box">
+                <span class="label">Comparisons:</span>
+                <span class="value" id="comp-count">0</span>
+            </div>
+            <div class="stat-box">
+                <span class="label">Swaps:</span>
+                <span class="value" id="swap-count">0</span>
+            </div>
+        </div>
+        
+        <div id="visualizer-container"></div>
+    </div>
+
+    <script>
+        // --- JAVASCRIPT LOGIC ---
+        const container = document.getElementById("visualizer-container");
+        const generateBtn = document.getElementById("generate-btn");
+        const startBtn = document.getElementById("start-btn");
+        const algoSelect = document.getElementById("algo-select");
+        const speedSlider = document.getElementById("speed-slider");
+
+        const compCountSpan = document.getElementById("comp-count");
+        const swapCountSpan = document.getElementById("swap-count");
+        const complexitySpan = document.getElementById("complexity-val");
+
+        let bars = [];
+        const numberOfBars = 40;
+        let delay = 160; // Initial delay based on slider (210 - 50)
+        let comparisons = 0;
+        let swaps = 0;
+
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1) + min);
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function resetStats() {
+            comparisons = 0;
+            swaps = 0;
+            compCountSpan.innerText = "0";
+            swapCountSpan.innerText = "0";
+        }
+
+        function updateStats() {
+            compCountSpan.innerText = comparisons;
+            swapCountSpan.innerText = swaps;
+        }
+
+        function generateArray() {
+            container.innerHTML = ""; 
+            bars = [];
+            resetStats();
+
+            for (let i = 0; i < numberOfBars; i++) {
+                const height = randomInt(30, 300);
+                const bar = document.createElement("div");
+                
+                bar.style.height = `${height}px`;
+                bar.classList.add("bar");
+                
+                container.appendChild(bar);
+                bars.push(bar);
+            }
+        }
+
+        async function bubbleSort() {
+            complexitySpan.innerText = "O(N²)"; 
+            
+            for (let i = 0; i < bars.length; i++) {
+                for (let j = 0; j < bars.length - i - 1; j++) {
+                    bars[j].classList.add("compare");
+                    bars[j + 1].classList.add("compare");
+                    await sleep(delay);
+
+                    const height1 = parseInt(bars[j].style.height);
+                    const height2 = parseInt(bars[j + 1].style.height);
+
+                    comparisons++;
+                    updateStats();
+
+                    if (height1 > height2) {
+                        bars[j].classList.add("swap");
+                        bars[j + 1].classList.add("swap");
+
+                        bars[j].style.height = `${height2}px`;
+                        bars[j + 1].style.height = `${height1}px`;
+                        
+                        swaps++;
+                        updateStats();
+                        await sleep(delay);
+
+                        bars[j].classList.remove("swap");
+                        bars[j + 1].classList.remove("swap");
+                    }
+
+                    bars[j].classList.remove("compare");
+                    bars[j + 1].classList.remove("compare");
+                }
+                bars[bars.length - i - 1].classList.add("sorted");
+            }
+            bars[0].classList.add("sorted");
+        }
+
+        async function selectionSort() {
+            complexitySpan.innerText = "O(N²)"; 
+
+            for (let i = 0; i < bars.length; i++) {
+                let minIndex = i;
+                bars[i].classList.add("min"); 
+
+                for (let j = i + 1; j < bars.length; j++) {
+                    bars[j].classList.add("compare");
+                    await sleep(delay);
+
+                    const height1 = parseInt(bars[j].style.height);
+                    const height2 = parseInt(bars[minIndex].style.height);
+                    
+                    comparisons++;
+                    updateStats();
+
+                    if (height1 < height2) {
+                        bars[minIndex].classList.remove("min"); 
+                        minIndex = j;
+                        bars[minIndex].classList.add("min"); 
+                    }
+                    bars[j].classList.remove("compare");
+                }
+
+                if (minIndex !== i) {
+                    const heightI = parseInt(bars[i].style.height);
+                    const heightMin = parseInt(bars[minIndex].style.height);
+                    
+                    bars[i].style.height = `${heightMin}px`;
+                    bars[minIndex].style.height = `${heightI}px`;
+                    
+                    swaps++;
+                    updateStats();
+                }
+
+                bars[minIndex].classList.remove("min");
+                bars[i].classList.remove("min");
+                bars[i].classList.add("sorted");
+            }
+        }
+
+        speedSlider.addEventListener("input", (e) => {
+            delay = 210 - parseInt(e.target.value);
+        });
+
+        generateBtn.addEventListener("click", () => {
+            generateArray();
+            startBtn.disabled = false;
+        });
+
+        startBtn.addEventListener("click", async () => {
+            startBtn.disabled = true;
+            generateBtn.disabled = true;
+            algoSelect.disabled = true;
+
+            const algorithm = algoSelect.value;
+
+            if (algorithm === "bubble") {
+                await bubbleSort();
+            } else if (algorithm === "selection") {
+                await selectionSort();
+            }
+
+            startBtn.disabled = false;
+            generateBtn.disabled = false;
+            algoSelect.disabled = false;
+        });
+
+        // Initialize on load
+        generateArray();
+    </script>
+</body>
+</html>
